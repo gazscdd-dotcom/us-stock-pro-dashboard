@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="US Stocks" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>US Stock Pro — วิเคราะห์หุ้นสหรัฐ Live (iPhone / iPad / Web)</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --card: #131c2b;
+      --card-2: #0d1320;
+      --border: #223047;
+      --fg: #eef3fa;
+      --muted: #8ea0ba;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --c2: #06b6d4;
+      --c4: #a855f7;
+      --c5: #eab308;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #dbe3ef;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --error: #dc2626;
+      --warning: #d97706;
+      --c2: #0891b2;
+      --c4: #7c3aed;
+      --c5: #ca8a04;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--fg); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans Thai", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .subcard { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; }
+    .text-lg { font-size: 19px; }
+    .text-xl { font-size: 22px; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mb-2 { margin-bottom: 8px; }
+
+    /* Responsive Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-2-1 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 14px; }
+    .grid-1-2 { display: grid; grid-template-columns: 1fr 1.8fr; gap: 14px; }
+    .ratio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ind-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .calc-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+    /* iPad Portrait / Landscape */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-3, .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
+      .ind-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ratio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    /* iPhone */
+    @media (max-width: 640px) {
+      body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .container { padding: 10px 10px 14px; gap: 11px; }
+      .card { padding: 12px 13px; border-radius: 12px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .ratio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .desktop-tabs { display: none !important; }
+      .mobile-nav { display: grid !important; }
+      .text-xl { font-size: 18px; }
+      .text-lg { font-size: 17px; }
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Mobile Bottom Tab Bar (iPhone only) */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 90;
+      grid-template-columns: repeat(5, 1fr);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .mob-btn {
+      background: transparent; border: 0; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; font-weight: 600; padding: 6px 2px;
+      min-height: 44px; cursor: pointer; border-radius: 8px;
+    }
+    .mob-btn .ico { font-size: 17px; line-height: 1; }
+    .mob-btn.active { color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .b-success { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 38%, transparent); }
+    .b-error { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 38%, transparent); }
+    .b-warning { background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 38%, transparent); }
+    .b-primary { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 38%, transparent); }
+    .c-success { color: var(--success); }
+    .c-error { color: var(--error); }
+    .c-warning { color: var(--warning); }
+    .c-primary { color: var(--primary); }
+
+    /* Touch-friendly Controls */
+    button, input { font-family: inherit; }
+    .btn {
+      padding: 7px 12px; min-height: 36px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--fg);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease; white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn:active { transform: scale(0.97); }
+    .btn.active, .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .ov-btn[data-on="true"] {
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      border-color: var(--primary); color: var(--fg);
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--fg); font-size: 15px; outline: none;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+
+    /* Search Bar */
+    .search-wrap { position: relative; flex: 1; min-width: 240px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { font-weight: 700; letter-spacing: 0.3px; }
+    .search-row button { min-height: 44px; padding: 0 18px; font-size: 13px; }
+    .dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 80;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow); overflow: hidden; max-height: 320px; overflow-y: auto;
+    }
+    .dd-item {
+      padding: 11px 14px; min-height: 46px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .dd-item:last-child { border-bottom: 0; }
+    .dd-item:hover, .dd-item:active { background: var(--card-2); }
+
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .chip-strip::-webkit-scrollbar { height: 0; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--fg); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: var(--card-2); }
+
+    .chart-box {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px; touch-action: pan-y;
+    }
+    .bar-track { width: 100%; height: 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .list-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card-2); font-size: 13px; line-height: 1.5; }
+    .dot-num { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; border: 1px solid transparent; }
+    .divider-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .divider-row:last-child { border-bottom: 0; }
+    .spinner { width: 20px; height: 20px; border: 2.5px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .75s linear infinite; display: inline-block; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hero-price { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header & Universal US Ticker Search -->
+  <header class="top-header">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div style="min-width:0;">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl font-bold" style="margin:0;">US Stock Pro</h1>
+          <span class="badge b-success">Live Official Data</span>
+          <span id="src-timestamp" class="text-xs muted mono"></span>
+        </div>
+        <div class="text-xs muted mt-1">
+          รองรับหุ้นสหรัฐทุกตัวทั่วตลาด — <span class="mono">NVDA, ANT, MU, AMD, LLY, AAPL, MSFT, GOOGL, TSLA</span> หรือพิมพ์ชื่อบริษัทก็ได้
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="refresh-btn" class="btn" title="รีเฟรชข้อมูลล่าสุด">↻ รีเฟรช</button>
+        <button id="theme-btn" class="btn" title="สลับโหมดสี">◐ ธีม</button>
+        <button id="compare-top-btn" class="btn">Watchlist (<span id="wl-count">5</span>)</button>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="search-wrap">
+      <div class="search-row">
+        <input id="ticker-input" type="text" inputmode="search" enterkeyhint="search" placeholder="ใส่ชื่อหุ้นสหรัฐ เช่น ANT, MU, AMD, NVDA, LLY..." autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <button id="search-go-btn" class="btn btn-primary">วิเคราะห์</button>
+      </div>
+      <div id="autocomplete-dd" class="dropdown hidden"></div>
+    </div>
+
+    <!-- Quick Chips / Watchlist -->
+    <div id="quick-chips" class="chip-strip"></div>
+  </header>
+
+  <!-- Banner (Loading / Error) -->
+  <div id="status-banner" class="card hidden" style="display:flex; align-items:center; gap:10px;"></div>
+
+  <!-- Main Stock Analysis View -->
+  <div id="stock-view" style="display:flex; flex-direction:column; gap:14px;">
+    <!-- Company Identity Strip -->
+    <section id="company-hero" class="card"></section>
+    <!-- 6 KPI Cards -->
+    <section id="kpi-strip" class="kpi-grid"></section>
+    <!-- Desktop/iPad Tab Bar -->
+    <nav class="card desktop-tabs" style="padding:6px;">
+      <div id="tab-bar" class="chip-strip"></div>
+    </nav>
+    <!-- Dynamic Tab Body -->
+    <main id="tab-content" style="display:flex; flex-direction:column; gap:14px;"></main>
+  </div>
+
+  <!-- Watchlist Comparison View -->
+  <div id="compare-view" class="hidden card"></div>
+
+  <!-- Interactive Custom Fibonacci & Risk/Reward Calculator -->
+  <section class="card" style="display:flex; flex-direction:column; gap:12px;">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="text-sm font-bold">เครื่องคำนวณ Fibonacci &amp; Risk / Reward</div>
+        <div class="text-xs muted">ดึงกรอบ Swing จากหุ้นที่เปิดดูอัตโนมัติ หรือปรับราคา Entry / Stop Loss / TP เพื่อวางแผนการเทรด</div>
+      </div>
+      <button id="calc-load-btn" class="btn">โหลดจากหุ้นปัจจุบัน</button>
+    </div>
+    <div class="calc-grid">
+      <label class="text-xs muted">Swing Low ($)<input id="calc-low" type="number" step="0.01" class="mono mt-1" /></label>
+      <label class="text-xs muted">Swing High ($)<input id="calc-high" type="number" step="0.01" class="mono mt-1" /></label>
+      <label class="text-xs muted">Entry ($)<input id="calc-entry" type="number" step="0.01" class="mono mt-1" /></label>
+      <label class="text-xs muted">Stop Loss ($)<input id="calc-sl" type="number" step="0.01" class="mono mt-1" /></label>
+      <label class="text-xs muted">Target TP ($)<input id="calc-tp" type="number" step="0.01" class="mono mt-1" /></label>
+    </div>
+    <div id="calc-output" class="grid-2"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="card text-xs muted" style="display:flex; flex-direction:column; gap:6px;">
+    <div>
+      <strong style="color:var(--fg);">แหล่งข้อมูลทางการแบบเรียลไทม์:</strong>
+      ราคา/Valuation/Forward Estimates จาก <strong>CNBC Live Quote API</strong> · กราฟรายวัน 2 ปี จาก <strong>CNBC Harmony Chart API</strong> (สำรอง Yahoo Finance) · งบการเงิน 10-K/10-Q/8-K/S-1/424B4 และ XBRL ดึงตรงจาก <a href="https://www.sec.gov/edgar/" target="_blank" rel="noopener">SEC EDGAR (sec.gov)</a> · ข่าวล่าสุดจาก <strong>Google News RSS</strong>
+    </div>
+    <div>
+      คำชี้แจง: แนวรับ–แนวต้าน, Fibonacci, Elliott Wave (ZigZag อัตโนมัติ) และมุมมอง Bull/Bear คำนวณจากข้อมูลจริงเพื่อการศึกษาและการวิเคราะห์เท่านั้น ไม่ใช่คำแนะนำการลงทุน · บน iPhone/iPad กด <strong>Share → Add to Home Screen</strong> เพื่อใช้งานเหมือนแอปจริง
+    </div>
+  </footer>
+</div>
+
+<!-- iPhone Sticky Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+  <button class="mob-btn active" data-mtab="tech" onclick="mobileNav('tech')"><span class="ico">📈</span><span>กราฟ</span></button>
+  <button class="mob-btn" data-mtab="fund" onclick="mobileNav('fund')"><span class="ico">💰</span><span>พื้นฐาน</span></button>
+  <button class="mob-btn" data-mtab="er" onclick="mobileNav('er')"><span class="ico">📋</span><span>ER/SEC</span></button>
+  <button class="mob-btn" data-mtab="bullbear" onclick="mobileNav('bullbear')"><span class="ico">⚖️</span><span>Bull/Bear</span></button>
+  <button class="mob-btn" data-mtab="compare" onclick="openCompareView()"><span class="ico">⭐</span><span>รายการ</span></button>
+</nav>
+
+<script>
+const DEFAULT_WL = ["NVDA", "ANT", "MU", "AMD", "LLY"];
+const QUICK_PICKS = ["NVDA", "ANT", "MU", "AMD", "LLY", "AAPL", "MSFT", "GOOGL", "TSLA", "AMZN"];
+
+const state = {
+  ticker: "NVDA",
+  data: null,
+  cache: {},
+  watchlist: JSON.parse(localStorage.getItem("us_stock_wl_v2") || "null") || [...DEFAULT_WL],
+  view: "stock",
+  tab: "tech",
+  tf: "1Y",
+  chartMode: "candle",
+  oscMode: "rsi",
+  finMetric: "rev",
+  overlays: { sr: true, fib: true, fibExt: false, wave: true, ma: true, bb: false },
+  wlSortKey: "chgPct",
+  wlSortDir: -1
+};
+
+// Apply saved theme
+const savedTheme = localStorage.getItem("us_stock_theme");
+if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+const fmtUSD = (v) => (v == null || isNaN(v)) ? "—" : "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtB = (v) => {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  if (a >= 1000) return (v < 0 ? "-" : "") + "$" + (a / 1000).toFixed(2) + "T";
+  return (v < 0 ? "-" : "") + "$" + a.toFixed(2) + "B";
+};
+const fmtPct = (v) => (v == null || isNaN(v)) ? "—" : (v >= 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+const fmtNum = (v, d = 2) => (v == null || isNaN(v)) ? "—" : Number(v).toFixed(d);
+const fmtVol = (v) => {
+  if (!v) return "—";
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
+  if (v >= 1e3) return (v / 1e3).toFixed(1) + "K";
+  return String(v);
+};
+const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function saveWatchlist() {
+  localStorage.setItem("us_stock_wl_v2", JSON.stringify(state.watchlist));
+  document.getElementById("wl-count").textContent = state.watchlist.length;
+}
+
+function showBanner(type, html) {
+  const el = document.getElementById("status-banner");
+  if (!html) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.style.borderColor = type === "error" ? "var(--error)" : type === "loading" ? "var(--primary)" : "var(--success)";
+  el.innerHTML = html;
+}
+
+function syncMobileNav() {
+  document.querySelectorAll(".mob-btn").forEach(b => {
+    const t = b.getAttribute("data-mtab");
+    const active = state.view === "compare" ? t === "compare" : t === state.tab;
+    b.classList.toggle("active", active);
+  });
+}
+
+function renderChips() {
+  const merged = Array.from(new Set([...state.watchlist, ...QUICK_PICKS])).slice(0, 12);
+  document.getElementById("quick-chips").innerHTML = merged.map(sym => {
+    const active = state.view === "stock" && state.ticker === sym;
+    return `<button class="btn ${active ? 'active' : ''}" onclick="loadTicker('${sym}')">${sym}</button>`;
+  }).join("");
+  document.getElementById("wl-count").textContent = state.watchlist.length;
+  document.getElementById("compare-top-btn").classList.toggle("active", state.view === "compare");
+}
+
+async function loadTicker(symRaw, force = false) {
+  const sym = String(symRaw || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+  if (!sym) return;
+  document.getElementById("autocomplete-dd").classList.add("hidden");
+  document.getElementById("ticker-input").value = sym;
+  document.getElementById("ticker-input").blur();
+  state.view = "stock";
+  document.getElementById("compare-view").classList.add("hidden");
+  document.getElementById("stock-view").classList.remove("hidden");
+
+  if (!force && state.cache[sym]) {
+    state.ticker = sym;
+    state.data = state.cache[sym];
+    if (!state.watchlist.includes(sym)) {
+      state.watchlist = [sym, ...state.watchlist].slice(0, 15);
+      saveWatchlist();
+    }
+    showBanner(null, "");
+    loadCalcDefaults();
+    renderAll();
+    return;
+  }
+
+  showBanner("loading", `<span class="spinner"></span><div>กำลังดึงข้อมูลจริงสำหรับ <strong>${esc(sym)}</strong> จาก CNBC Live + SEC EDGAR...</div>`);
+  try {
+    const resp = await fetch(`/api/stock/${encodeURIComponent(sym)}${force ? '?refresh=true' : ''}`);
+    const json = await resp.json();
+    if (!resp.ok) throw new Error(json.detail || `ไม่พบข้อมูลหุ้น ${sym}`);
+    state.ticker = json.symbol;
+    state.data = json;
+    state.cache[json.symbol] = json;
+    if (!state.watchlist.includes(json.symbol)) {
+      state.watchlist = [json.symbol, ...state.watchlist].slice(0, 15);
+      saveWatchlist();
+    }
+    showBanner(null, "");
+    loadCalcDefaults();
+    renderAll();
+  } catch (err) {
+    showBanner("error", `<span class="badge b-error">ผิดพลาด</span><div>${esc(err.message)} — ลองตรวจสอบสัญลักษณ์หุ้นสหรัฐ เช่น <span class="mono">NVDA, ANT, MU, AMD, LLY</span></div>`);
+  }
+}
+
+// Autocomplete Search
+let ddTimer = null;
+document.getElementById("ticker-input").addEventListener("input", (e) => {
+  const q = e.target.value.trim();
+  clearTimeout(ddTimer);
+  const dd = document.getElementById("autocomplete-dd");
+  if (!q) { dd.classList.add("hidden"); return; }
+  ddTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const j = await r.json();
+      const list = j.results || [];
+      if (!list.length) { dd.classList.add("hidden"); return; }
+      dd.innerHTML = list.map(it => `
+        <div class="dd-item" onclick="loadTicker('${esc(it.symbol)}')">
+          <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong class="mono">${esc(it.symbol)}</strong>
+            <span class="muted" style="margin-left:6px;">${esc(it.name)}</span>
+          </div>
+          <span class="badge b-primary">${esc(it.exchange || it.type)}</span>
+        </div>
+      `).join("");
+      dd.classList.remove("hidden");
+    } catch { dd.classList.add("hidden"); }
+  }, 200);
+});
+
+document.getElementById("ticker-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); loadTicker(e.target.value); }
+});
+document.getElementById("search-go-btn").addEventListener("click", () => loadTicker(document.getElementById("ticker-input").value));
+document.getElementById("refresh-btn").addEventListener("click", () => loadTicker(state.ticker, true));
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("us_stock_theme", next);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", next === "dark" ? "#0b0f17" : "#f1f5f9");
+});
+document.getElementById("compare-top-btn").addEventListener("click", () => openCompareView());
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search-wrap")) document.getElementById("autocomplete-dd").classList.add("hidden");
+});
+
+function mobileNav(tab) {
+  state.view = "stock";
+  state.tab = tab;
+  document.getElementById("compare-view").classList.add("hidden");
+  document.getElementById("stock-view").classList.remove("hidden");
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleWatchlist(sym) {
+  if (state.watchlist.includes(sym)) state.watchlist = state.watchlist.filter(x => x !== sym);
+  else state.watchlist.unshift(sym);
+  saveWatchlist();
+  renderChips();
+  if (state.data) renderHero(state.data);
+}
+
+// ---------------- Rendering Sections ----------------
+
+function renderHero(d) {
+  const p = d.price, v = d.valuation;
+  const chgCls = p.chgPct >= 0 ? "b-success" : "b-error";
+  const inWL = state.watchlist.includes(d.symbol);
+  document.getElementById("src-timestamp").textContent = `${d.sources.quote} · ${p.lastDate}`;
+
+  document.getElementById("company-hero").innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div style="min-width:0;">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xl font-bold mono">${esc(d.symbol)}</span>
+          <span class="text-base font-semibold">${esc(d.name)}</span>
+          <span class="badge b-primary">${esc(d.exchange)}</span>
+          <button onclick="toggleWatchlist('${esc(d.symbol)}')" class="btn" style="padding:3px 10px; min-height:28px;">${inWL ? '★ ปักหมุดแล้ว' : '☆ ปักหมุด'}</button>
+        </div>
+        <div class="text-xs muted mt-1">
+          ${esc(d.sector)} · แหล่งข้อมูล: <strong>${esc(d.sources.quote)}</strong> / <strong>${esc(d.sources.bars)}</strong> / <strong>${esc(d.sources.filings)}</strong>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="flex items-center gap-2" style="justify-content:flex-end;">
+          <span class="hero-price mono">${fmtUSD(p.close)}</span>
+          <span class="badge ${chgCls} mono">${p.chgAbs >= 0 ? '+' : ''}${p.chgAbs.toFixed(2)} (${fmtPct(p.chgPct)})</span>
+        </div>
+        <div class="text-xs muted mt-1 mono">
+          O ${fmtUSD(p.open)} · H ${fmtUSD(p.dayHigh)} · L ${fmtUSD(p.dayLow)} · Vol ${fmtVol(p.volume)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderKPIs(d) {
+  const p = d.price, v = d.valuation, t = d.technicals, sec = d.sec;
+  const ytdCls = p.ytdPct >= 0 ? "c-success" : "c-error";
+  const maSig = (t.sma50 && t.sma200)
+    ? (p.close > t.sma50 && p.close > t.sma200 ? { txt: "Bullish", cls: "b-success" }
+      : p.close > t.sma200 ? { txt: "Above SMA200", cls: "b-warning" }
+      : { txt: "Below MA", cls: "b-error" })
+    : { txt: "Short Hist", cls: "b-primary" };
+
+  document.getElementById("kpi-strip").innerHTML = `
+    <div class="card" style="padding:12px;">
+      <div class="text-xs muted">Market Cap</div>
+      <div class="text-lg font-bold mono mt-1">${v.marketCapView ? '$'+esc(v.marketCapView) : fmtB(v.marketCapB)}</div>
+      <div class="text-xs muted mt-1 mono">EV: ${fmtB(v.enterpriseValueB)}</div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="text-xs muted">P/E &amp; Forward P/E</div>
+      <div class="text-lg font-bold mono mt-1">${v.pe != null ? v.pe.toFixed(1)+'x' : '—'}</div>
+      <div class="text-xs muted mt-1 mono">Fwd: <strong style="color:var(--fg);">${v.forwardPe != null ? v.forwardPe.toFixed(1)+'x' : '—'}</strong> · P/S: ${v.ps != null ? v.ps.toFixed(1)+'x' : '—'}</div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="flex justify-between text-xs muted"><span>กรอบ 52 สัปดาห์</span><span class="mono" style="color:var(--fg);">${p.pos52Pct.toFixed(0)}%</span></div>
+      <div class="bar-track mt-2"><div class="bar-fill" style="width:${Math.max(4, Math.min(100, p.pos52Pct))}%;"></div></div>
+      <div class="flex justify-between text-xs muted mono mt-1"><span>${fmtUSD(p.low52)}</span><span>${fmtUSD(p.high52)}</span></div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="text-xs muted">YTD &amp; จาก High 52W</div>
+      <div class="text-lg font-bold mono mt-1 ${ytdCls}">${fmtPct(p.ytdPct)}</div>
+      <div class="text-xs muted mt-1 mono">High: <span class="c-error">${fmtPct(p.fromHighPct)}</span></div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="flex justify-between items-center text-xs muted">
+        <span>Margins / ROE</span>
+        ${sec && sec.yoy.rev != null ? `<span class="badge ${sec.yoy.rev>=0?'b-success':'b-error'} mono">${fmtPct(sec.yoy.rev)}</span>` : ''}
+      </div>
+      <div class="text-lg font-bold mono mt-1">${v.grossMargin != null ? v.grossMargin.toFixed(1)+'%' : '—'} <span class="text-xs muted font-semibold">GM</span></div>
+      <div class="text-xs muted mt-1 mono">NM: ${v.netMargin != null ? v.netMargin.toFixed(1)+'%' : '—'} · ROE: ${v.roe != null ? v.roe.toFixed(0)+'%' : '—'}</div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <div class="flex justify-between items-center text-xs muted">
+        <span>RSI(14) / Trend</span>
+        <span class="badge ${maSig.cls}">${maSig.txt}</span>
+      </div>
+      <div class="text-lg font-bold mono mt-1">${t.rsi14 != null ? t.rsi14.toFixed(1) : '—'}</div>
+      <div class="text-xs muted mt-1 mono">Beta: ${v.beta != null ? v.beta.toFixed(2) : '—'} · D/E: ${v.debtToEquity != null ? v.debtToEquity.toFixed(0)+'%' : '—'}</div>
+    </div>
+  `;
+}
+
+function renderTabBar() {
+  const tabs = [
+    ["tech", "📈 กราฟ · S/R · Fibonacci · Elliott Wave"],
+    ["fund", "💰 ปัจจัยพื้นฐาน (Fundamentals & SEC XBRL)"],
+    ["er", "📋 ผลประกอบการ (ER & Official Filings)"],
+    ["bullbear", "⚖️ Bull vs Bear & ข่าวสด"]
+  ];
+  document.getElementById("tab-bar").innerHTML = tabs.map(([id, lbl]) =>
+    `<button class="btn ${state.tab === id ? 'active' : ''}" style="padding:8px 14px;" onclick="setTab('${id}')">${lbl}</button>`
+  ).join("");
+}
+
+function setTab(id) { state.tab = id; renderTabBar(); renderTabContent(); syncMobileNav(); }
+function setTf(tf) { state.tf = tf; renderTabContent(); }
+function setChartMode(m) { state.chartMode = m; renderTabContent(); }
+function setOsc(o) { state.oscMode = o; renderTabContent(); }
+function setFinMetric(m) { state.finMetric = m; renderTabContent(); }
+function toggleOv(k) { state.overlays[k] = !state.overlays[k]; renderTabContent(); }
+
+// ---------------- Chart SVG ----------------
+
+function buildPriceChart(d) {
+  const all = d.series.candles;
+  const nMap = { "3M": 63, "6M": 126, "1Y": 252, "2Y": all.length };
+  const take = Math.min(all.length, nMap[state.tf] || 252);
+  const startIdx = all.length - take;
+  const cs = all.slice(startIdx);
+  const s50 = d.series.sma50.slice(startIdx);
+  const s200 = d.series.sma200.slice(startIdx);
+  const bbu = d.series.bbUpper.slice(startIdx);
+  const bbl = d.series.bbLower.slice(startIdx);
+  const t = d.technicals, ov = state.overlays;
+
+  let vals = cs.flatMap(c => [c.l, c.h]);
+  if (ov.ma) {
+    s50.forEach(v => { if (v != null) vals.push(v); });
+    s200.forEach(v => { if (v != null) vals.push(v); });
+  }
+  if (ov.bb) {
+    bbu.forEach(v => { if (v != null) vals.push(v); });
+    bbl.forEach(v => { if (v != null) vals.push(v); });
+  }
+  if (ov.sr) {
+    t.supports.forEach(x => vals.push(x.price));
+    t.resistances.forEach(x => vals.push(x.price));
+  }
+  if (ov.fib && ov.fibExt) t.fibonacci.filter(f => f.kind === "ext").forEach(f => vals.push(f.price));
+
+  let minY = Math.min(...vals), maxY = Math.max(...vals);
+  const pad = (maxY - minY) * 0.08 || 1;
+  minY = Math.max(0, minY - pad);
+  maxY = maxY + pad;
+
+  const W = 980, H = 410, pL = 62, pR = 128, pT = 24, pB = 30;
+  const pw = W - pL - pR, ph = H - pT - pB;
+  const xOf = (i) => pL + (cs.length <= 1 ? pw / 2 : (i / (cs.length - 1)) * pw);
+  const yOf = (v) => pT + (1 - (v - minY) / (maxY - minY)) * ph;
+
+  let svg = `<svg id="main-svg" viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; min-width:600px; display:block; user-select:none;">`;
+  for (let i = 0; i <= 6; i++) {
+    const v = minY + (maxY - minY) * (i / 6);
+    const y = yOf(v);
+    svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="3,4" opacity="0.7" />`;
+    svg += `<text x="${pL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted)" class="mono">$${v.toFixed(0)}</text>`;
+  }
+
+  if (ov.bb) {
+    const up = [], lo = [];
+    for (let i = 0; i < cs.length; i++) if (bbu[i] != null && bbl[i] != null) { up.push(`${xOf(i).toFixed(1)},${yOf(bbu[i]).toFixed(1)}`); lo.unshift(`${xOf(i).toFixed(1)},${yOf(bbl[i]).toFixed(1)}`); }
+    if (up.length > 2) {
+      svg += `<polygon points="${up.concat(lo).join(' ')}" fill="var(--c2)" opacity="0.08" />`;
+      svg += `<polyline points="${up.join(' ')}" fill="none" stroke="var(--c2)" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />`;
+      svg += `<polyline points="${lo.slice().reverse().join(' ')}" fill="none" stroke="var(--c2)" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />`;
+    }
+  }
+
+  if (ov.fib) {
+    const fl = ov.fibExt ? t.fibonacci : t.fibonacci.filter(f => f.kind === "ret");
+    const f38 = t.fibonacci.find(f => f.ratio === "38.2%"), f61 = t.fibonacci.find(f => f.ratio === "61.8%");
+    if (f38 && f61) svg += `<rect x="${pL}" y="${Math.min(yOf(f38.price), yOf(f61.price))}" width="${pw}" height="${Math.abs(yOf(f61.price) - yOf(f38.price))}" fill="var(--warning)" opacity="0.06" />`;
+    fl.forEach(f => {
+      if (f.price < minY || f.price > maxY) return;
+      const y = yOf(f.price);
+      const col = f.kind === "ext" ? "var(--c4)" : f.ratio === "61.8%" ? "var(--warning)" : "var(--muted)";
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="${col}" stroke-width="${f.ratio==='61.8%'?1.3:0.8}" stroke-dasharray="5,4" opacity="${f.ratio==='61.8%'?0.9:0.5}" />`;
+      svg += `<text x="${W - pR + 6}" y="${y + 4}" font-size="12" fill="${col}" class="mono">${f.ratio} $${f.price.toFixed(0)}</text>`;
+    });
+  }
+
+  if (ov.sr) {
+    t.supports.forEach((sp, i) => {
+      if (sp.price < minY || sp.price > maxY) return;
+      const y = yOf(sp.price);
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--success)" stroke-width="${i===0?1.5:1}" opacity="0.85" />`;
+      svg += `<text x="${pL + 5}" y="${y - 4}" font-size="12" font-weight="600" fill="var(--success)">S${i+1} $${sp.price.toFixed(2)}</text>`;
+    });
+    t.resistances.forEach((rs, i) => {
+      if (rs.price < minY || rs.price > maxY) return;
+      const y = yOf(rs.price);
+      svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--error)" stroke-width="${i===0?1.5:1}" opacity="0.85" />`;
+      svg += `<text x="${pL + 5}" y="${y + 13}" font-size="12" font-weight="600" fill="var(--error)">R${i+1} $${rs.price.toFixed(2)}</text>`;
+    });
+  }
+
+  // Volume
+  const maxV = Math.max(...cs.map(c => c.v), 1);
+  const bw = Math.max(1.5, Math.min(8, (pw / Math.max(cs.length, 1)) * 0.65));
+  cs.forEach((c, i) => {
+    const vh = (c.v / maxV) * (ph * 0.16);
+    svg += `<rect x="${xOf(i) - bw/2}" y="${pT + ph - vh}" width="${bw}" height="${vh}" fill="${c.c>=c.o?'var(--success)':'var(--error)'}" opacity="0.18" />`;
+  });
+
+  if (state.chartMode === "candle") {
+    cs.forEach((c, i) => {
+      const x = xOf(i), col = c.c >= c.o ? "var(--success)" : "var(--error)";
+      const yo = yOf(c.o), yc = yOf(c.c);
+      svg += `<line x1="${x}" y1="${yOf(c.h)}" x2="${x}" y2="${yOf(c.l)}" stroke="${col}" stroke-width="1" />`;
+      svg += `<rect x="${x - bw/2}" y="${Math.min(yo, yc)}" width="${bw}" height="${Math.max(1.4, Math.abs(yc - yo))}" fill="${col}" />`;
+    });
+  } else {
+    const pts = cs.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.c).toFixed(1)}`).join(" ");
+    svg += `<polygon points="${pL},${pT+ph} ${pts} ${xOf(cs.length-1).toFixed(1)},${pT+ph}" fill="var(--primary)" opacity="0.12" />`;
+    svg += `<polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="2" />`;
+  }
+
+  if (ov.ma) {
+    const p50 = [], p200 = [];
+    for (let i = 0; i < cs.length; i++) {
+      if (s50[i] != null) p50.push(`${xOf(i).toFixed(1)},${yOf(s50[i]).toFixed(1)}`);
+      if (s200[i] != null) p200.push(`${xOf(i).toFixed(1)},${yOf(s200[i]).toFixed(1)}`);
+    }
+    if (p50.length > 1) svg += `<polyline points="${p50.join(' ')}" fill="none" stroke="var(--c2)" stroke-width="1.6" />`;
+    if (p200.length > 1) svg += `<polyline points="${p200.join(' ')}" fill="none" stroke="var(--c5)" stroke-width="1.7" />`;
+  }
+
+  if (ov.wave && t.elliottWave.points.length >= 2) {
+    const wPts = t.elliottWave.points.map(pt => ({ ...pt, li: pt.idx - startIdx })).filter(pt => pt.li >= 0 && pt.li < cs.length);
+    for (let i = 0; i < wPts.length - 1; i++) {
+      const a = wPts[i], b = wPts[i + 1], col = b.type === "corrective" ? "var(--error)" : "var(--success)";
+      svg += `<line x1="${xOf(a.li)}" y1="${yOf(a.val)}" x2="${xOf(b.li)}" y2="${yOf(b.val)}" stroke="${col}" stroke-width="2.1" stroke-dasharray="${b.type==='corrective'?'5,3':'0'}" opacity="0.92" />`;
+    }
+    wPts.forEach(pt => {
+      const cx = xOf(pt.li), cy = yOf(pt.val), col = pt.type === "corrective" ? "var(--error)" : "var(--success)";
+      svg += `<circle cx="${cx}" cy="${cy}" r="11" fill="var(--card)" stroke="${col}" stroke-width="2" />`;
+      svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${esc(pt.label)}</text>`;
+    });
+  }
+
+  const ly = yOf(d.price.close);
+  svg += `<rect x="${W - pR + 4}" y="${ly - 11}" width="112" height="22" rx="5" fill="var(--primary)" />`;
+  svg += `<text x="${W - pR + 60}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-fg)" class="mono">$${d.price.close.toFixed(2)}</text>`;
+
+  const step = Math.max(1, Math.floor(cs.length / 6));
+  for (let i = 0; i < cs.length; i += step) svg += `<text x="${xOf(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${cs[i].t.slice(0, 7)}</text>`;
+  svg += `<text x="${xOf(cs.length - 1)}" y="${H - 8}" text-anchor="end" font-size="12" fill="var(--muted)">${cs[cs.length - 1].t.slice(5)}</text>`;
+
+  svg += `<line id="xh" x1="0" y1="${pT}" x2="0" y2="${pT + ph}" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3,3" opacity="0" />`;
+  svg += `<rect id="hz" x="${pL}" y="${pT}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair;" /></svg>`;
+  return { svg, cs, pL, pw, W };
+}
+
+function buildOscSVG(d) {
+  const all = d.series.candles;
+  const nMap = { "3M": 63, "6M": 126, "1Y": 252, "2Y": all.length };
+  const take = Math.min(all.length, nMap[state.tf] || 252);
+  const startIdx = all.length - take;
+  const W = 980, H = 120, pL = 62, pR = 128, pT = 14, pB = 18, pw = W - pL - pR, ph = H - pT - pB;
+  const xOf = (i) => pL + (take <= 1 ? pw / 2 : (i / (take - 1)) * pw);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; min-width:600px; display:block;">`;
+  if (state.oscMode === "rsi") {
+    const arr = d.series.rsi.slice(startIdx);
+    const yOf = (v) => pT + (1 - v / 100) * ph;
+    svg += `<rect x="${pL}" y="${yOf(70)}" width="${pw}" height="${yOf(30) - yOf(70)}" fill="var(--primary)" opacity="0.06" />`;
+    [30, 50, 70].forEach(lv => {
+      svg += `<line x1="${pL}" y1="${yOf(lv)}" x2="${W - pR}" y2="${yOf(lv)}" stroke="${lv===70?'var(--error)':lv===30?'var(--success)':'var(--border)'}" stroke-width="0.9" stroke-dasharray="3,3" opacity="0.7" />`;
+      svg += `<text x="${pL - 8}" y="${yOf(lv) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" class="mono">${lv}</text>`;
+    });
+    const pts = [];
+    for (let i = 0; i < arr.length; i++) if (arr[i] != null) pts.push(`${xOf(i).toFixed(1)},${yOf(arr[i]).toFixed(1)}`);
+    if (pts.length > 1) svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--c4)" stroke-width="1.8" />`;
+    if (d.technicals.rsi14 != null) svg += `<text x="${W - pR + 6}" y="${yOf(d.technicals.rsi14) + 4}" font-size="12" font-weight="700" fill="var(--c4)" class="mono">RSI ${d.technicals.rsi14.toFixed(1)}</text>`;
+  } else {
+    const m = d.series.macd.slice(startIdx), s = d.series.macdSignal.slice(startIdx), h = d.series.macdHist.slice(startIdx);
+    const vals = [...m, ...s, ...h].filter(x => x != null);
+    const mx = Math.max(...vals.map(Math.abs), 0.1);
+    const yOf = (v) => pT + (1 - (v + mx) / (2 * mx)) * ph;
+    svg += `<line x1="${pL}" y1="${yOf(0)}" x2="${W - pR}" y2="${yOf(0)}" stroke="var(--border)" stroke-width="1" />`;
+    const bw = Math.max(1.2, (pw / Math.max(take, 1)) * 0.55);
+    h.forEach((v, i) => { if (v == null) return; const y0 = yOf(0), yv = yOf(v); svg += `<rect x="${xOf(i) - bw/2}" y="${Math.min(y0, yv)}" width="${bw}" height="${Math.max(1, Math.abs(yv - y0))}" fill="${v>=0?'var(--success)':'var(--error)'}" opacity="0.55" />`; });
+    const pm = [], ps = [];
+    for (let i = 0; i < take; i++) { if (m[i] != null) pm.push(`${xOf(i).toFixed(1)},${yOf(m[i]).toFixed(1)}`); if (s[i] != null) ps.push(`${xOf(i).toFixed(1)},${yOf(s[i]).toFixed(1)}`); }
+    if (pm.length > 1) svg += `<polyline points="${pm.join(' ')}" fill="none" stroke="var(--primary)" stroke-width="1.5" />`;
+    if (ps.length > 1) svg += `<polyline points="${ps.join(' ')}" fill="none" stroke="var(--warning)" stroke-width="1.3" />`;
+    if (d.technicals.macd != null) svg += `<text x="${W - pR + 6}" y="${pT + 14}" font-size="12" font-weight="700" fill="var(--primary)" class="mono">MACD ${d.technicals.macd.toFixed(2)}</text>`;
+  }
+  return svg + `</svg>`;
+}
+
+function attachHover(meta) {
+  const svg = document.getElementById("main-svg"), hz = document.getElementById("hz"), xh = document.getElementById("xh"), out = document.getElementById("chart-readout");
+  if (!svg || !hz) return;
+  const update = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const mx = (clientX - r.left) * (meta.W / r.width);
+    let idx = Math.round(((mx - meta.pL) / meta.pw) * (meta.cs.length - 1));
+    idx = Math.max(0, Math.min(meta.cs.length - 1, idx));
+    const c = meta.cs[idx];
+    const x = meta.pL + (meta.cs.length <= 1 ? meta.pw / 2 : (idx / (meta.cs.length - 1)) * meta.pw);
+    xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.setAttribute("opacity", "0.55");
+    out.innerHTML = `<strong style="color:var(--fg);">${c.t}</strong> · O <span class="mono">${fmtUSD(c.o)}</span> · H <span class="mono c-success">${fmtUSD(c.h)}</span> · L <span class="mono c-error">${fmtUSD(c.l)}</span> · C <span class="mono" style="color:var(--fg);font-weight:700;">${fmtUSD(c.c)}</span> · Vol <span class="mono">${fmtVol(c.v)}</span>`;
+  };
+  const hide = () => { xh.setAttribute("opacity", "0"); out.textContent = "แตะ/เลื่อนบนกราฟเพื่อดูแท่งเทียน OHLCV รายวันจริง · ฟ้า = SMA50 · เหลือง = SMA200"; };
+  hz.addEventListener("mousemove", e => update(e.clientX));
+  hz.addEventListener("mouseleave", hide);
+  hz.addEventListener("touchstart", e => { if (e.touches[0]) update(e.touches[0].clientX); }, { passive: true });
+  hz.addEventListener("touchmove", e => { if (e.touches[0]) update(e.touches[0].clientX); }, { passive: true });
+  hz.addEventListener("touchend", hide);
+}
+
+// ---------------- Tab Views ----------------
+
+function renderTechTab(d) {
+  const t = d.technicals, p = d.price, ov = state.overlays;
+  const cm = buildPriceChart(d), oscSvg = buildOscSVG(d);
+  const wBadge = t.elliottWave.badgeType === "success" ? "b-success" : t.elliottWave.badgeType === "primary" ? "b-primary" : "b-warning";
+  const srItems = [
+    ...t.resistances.slice().reverse().map((r, i) => ({ ...r, tag: `R${3-i}`, cls: "b-error" })),
+    { label: "ราคาปัจจุบัน (Current)", price: p.close, note: `Classic Pivot: ${fmtUSD(t.pivot)} · S1 ${fmtUSD(t.classicS1)} / R1 ${fmtUSD(t.classicR1)}`, tag: "NOW", cls: "b-primary" },
+    ...t.supports.map((s, i) => ({ ...s, tag: `S${i+1}`, cls: "b-success" }))
+  ];
+
+  const html = `
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <div class="text-sm font-bold">กราฟแท่งเทียน &amp; เทคนิค (${d.series.candles.length} วันทำการ)</div>
+          <div id="chart-readout" class="text-xs muted mt-1">แตะ/เลื่อนบนกราฟเพื่อดูแท่งเทียน OHLCV รายวันจริง · ฟ้า = SMA50 · เหลือง = SMA200</div>
+        </div>
+        <div class="chip-strip">
+          ${["3M","6M","1Y","2Y"].map(tf => `<button class="btn ${state.tf===tf?'active':''}" onclick="setTf('${tf}')">${tf}</button>`).join("")}
+          <button class="btn ${state.chartMode==='candle'?'active':''}" onclick="setChartMode('${state.chartMode==='candle'?'line':'candle'}')">${state.chartMode==='candle'?'แท่งเทียน':'เส้น'}</button>
+          <button class="btn ov-btn" data-on="${ov.sr}" onclick="toggleOv('sr')">S/R</button>
+          <button class="btn ov-btn" data-on="${ov.fib}" onclick="toggleOv('fib')">Fib</button>
+          <button class="btn ov-btn" data-on="${ov.fibExt}" onclick="toggleOv('fibExt')">Ext</button>
+          <button class="btn ov-btn" data-on="${ov.wave}" onclick="toggleOv('wave')">Wave</button>
+          <button class="btn ov-btn" data-on="${ov.ma}" onclick="toggleOv('ma')">SMA</button>
+          <button class="btn ov-btn" data-on="${ov.bb}" onclick="toggleOv('bb')">BB</button>
+        </div>
+      </div>
+      <div class="chart-box">${cm.svg}</div>
+      <div class="flex justify-between items-center">
+        <span class="text-xs muted font-semibold">Oscillator</span>
+        <div class="flex gap-1">
+          <button class="btn ${state.oscMode==='rsi'?'active':''}" onclick="setOsc('rsi')">RSI (14)</button>
+          <button class="btn ${state.oscMode==='macd'?'active':''}" onclick="setOsc('macd')">MACD</button>
+        </div>
+      </div>
+      <div class="chart-box">${oscSvg}</div>
+      <div class="ind-grid">
+        <div class="subcard text-xs"><div class="muted">SMA 20</div><div class="mono font-bold mt-1">${fmtUSD(t.sma20)}</div></div>
+        <div class="subcard text-xs"><div class="muted">SMA 50</div><div class="mono font-bold mt-1">${fmtUSD(t.sma50)}</div></div>
+        <div class="subcard text-xs"><div class="muted">SMA 200</div><div class="mono font-bold mt-1">${fmtUSD(t.sma200)}</div></div>
+        <div class="subcard text-xs"><div class="muted">RSI (14)</div><div class="mono font-bold mt-1">${fmtNum(t.rsi14, 1)}</div></div>
+        <div class="subcard text-xs"><div class="muted">MACD / Sig</div><div class="mono font-bold mt-1">${fmtNum(t.macd, 2)} / ${fmtNum(t.macdSignal, 2)}</div></div>
+        <div class="subcard text-xs"><div class="muted">ATR(14) / Pivot</div><div class="mono font-bold mt-1">${fmtUSD(t.atr14)} / ${fmtUSD(t.pivot)}</div></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">แนวรับ / แนวต้าน (S / R)</span><span class="text-xs muted">Swing Pivots</span></div>
+        ${srItems.map(r => {
+          const dist = (r.price / p.close - 1) * 100;
+          return `<div class="divider-row">
+            <div style="min-width:0;"><div class="flex items-center gap-1 flex-wrap"><span class="badge ${r.cls} mono">${r.tag}</span><span class="text-xs font-semibold">${esc(r.label)}</span></div><div class="text-xs muted mt-1">${esc(r.note)}</div></div>
+            <div style="text-align:right; flex-shrink:0;"><div class="text-xs mono font-bold">${fmtUSD(r.price)}</div><div class="text-xs mono ${r.tag==='NOW'?'muted':dist>=0?'c-success':'c-error'}">${r.tag==='NOW'?'0.00%':fmtPct(dist)}</div></div>
+          </div>`;
+        }).join("")}
+      </div>
+
+      <div class="card">
+        <div class="flex justify-between items-center mb-2"><span class="text-sm font-bold">Fibonacci (52W)</span><span class="text-xs muted mono">${fmtUSD(p.low52)} → ${fmtUSD(p.high52)}</span></div>
+        <div class="table-wrap"><table><thead><tr><th>ระดับ</th><th>ราคา ($)</th><th>ห่าง</th></tr></thead><tbody>
+          ${t.fibonacci.map(f => {
+            const dist = (f.price / p.close - 1) * 100;
+            const near = Math.abs(dist) < 3.0;
+            const col = f.kind === "ext" ? "color:var(--c4);" : f.ratio === "61.8%" ? "color:var(--warning);font-weight:700;" : "";
+            return `<tr style="${near?'background:var(--card-2);':''}"><td style="${col}">${esc(f.label)} ${near?'<span class="badge b-primary">ใกล้</span>':''}</td><td class="mono font-bold">${fmtUSD(f.price)}</td><td class="mono ${dist>=0?'c-success':'c-error'}">${fmtPct(dist)}</td></tr>`;
+          }).join("")}
+        </tbody></table></div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="flex justify-between items-start gap-2"><span class="text-sm font-bold">Elliott Wave</span><span class="badge ${wBadge}">${esc(t.elliottWave.badge)}</span></div>
+        <div class="subcard"><div class="text-xs muted">สถานะปัจจุบัน</div><div class="text-sm font-bold mt-1">${esc(t.elliottWave.phase)}</div></div>
+        <p class="text-xs" style="margin:0; line-height:1.55;">${esc(t.elliottWave.summary)}</p>
+        ${(t.elliottWave.rulesCheck || []).map(rc => `<div class="text-xs"><span class="${rc.ok?'c-success':'c-warning'} font-bold">${rc.ok?'✓':'!'}</span> ${esc(rc.text)}</div>`).join("")}
+        <div class="divider-row text-xs"><span class="muted">Invalidation</span><span class="mono c-error font-semibold" style="text-align:right;">${esc(t.elliottWave.invalidation)}</span></div>
+        <div class="divider-row text-xs"><span class="muted">เป้าหมายถัดไป</span><span class="mono c-success font-semibold" style="text-align:right;">${esc(t.elliottWave.nextTarget)}</span></div>
+        <div class="text-xs muted">${esc(t.elliottWave.note)}</div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => attachHover(cm), 0);
+  return html;
+}
+
+function renderFundTab(d) {
+  const v = d.valuation, sec = d.sec;
+  const ratios = [
+    ["Market Cap", v.marketCapView ? "$"+v.marketCapView : fmtB(v.marketCapB)],
+    ["Enterprise Value", fmtB(v.enterpriseValueB)],
+    ["Trailing P/E", v.pe != null ? v.pe.toFixed(2)+"x" : "—"],
+    ["Forward P/E", v.forwardPe != null ? v.forwardPe.toFixed(2)+"x" : "—"],
+    ["EPS (TTM)", fmtUSD(v.epsTtm)],
+    ["Forward EPS", fmtUSD(v.forwardEps)],
+    ["P/S (TTM)", v.ps != null ? v.ps.toFixed(2)+"x" : "—"],
+    ["Forward P/S", v.forwardPs != null ? v.forwardPs.toFixed(2)+"x" : "—"],
+    ["Revenue (TTM)", fmtB(v.revenueTtmB)],
+    ["Forward Sales", fmtB(v.forwardSalesB)],
+    ["EBITDA (TTM)", fmtB(v.ebitdaTtmB)],
+    ["Cash (MRQ)", fmtB(v.cashMrqB)],
+    ["Gross Margin", v.grossMargin != null ? v.grossMargin.toFixed(2)+"%" : "—"],
+    ["Net Margin", v.netMargin != null ? v.netMargin.toFixed(2)+"%" : "—"],
+    ["ROE (TTM)", v.roe != null ? v.roe.toFixed(2)+"%" : "—"],
+    ["Debt / Equity", v.debtToEquity != null ? v.debtToEquity.toFixed(2)+"%" : "—"],
+    ["Dividend Yield", v.divYield != null ? v.divYield.toFixed(2)+"%" : "—"],
+    ["Beta", v.beta != null ? v.beta.toFixed(2) : "—"]
+  ];
+
+  let secPanel = `<div class="subcard text-xs muted">ไม่มีงบ XBRL รายไตรมาสใน SEC EDGAR สำหรับ ${esc(d.symbol)} (อาจเป็นหุ้นเพิ่ง IPO หรือกองทุน ETF) — ดูอัตราส่วนล่าสุดจาก CNBC ด้านขวาได้เลย</div>`;
+  let secTable = "";
+
+  if (sec && sec.quarters.length) {
+    const qs = sec.quarters;
+    const labels = { rev:"รายได้รวม (Revenue, $B)", opInc:"กำไรดำเนินงาน (Op.Inc, $B)", ni:"กำไรสุทธิ (Net Income, $B)", eps:"กำไรต่อหุ้น (EPS, $)", fcf:"กระแสเงินสดอิสระ (FCF, $B)" };
+    const key = state.finMetric;
+    const maxAbs = Math.max(...qs.map(q => q[key]).filter(x => x != null).map(Math.abs), 0.01);
+    const bars = qs.map((q, i) => {
+      const val = q[key];
+      const hPct = val == null ? 2 : Math.max(4, (Math.abs(val) / maxAbs) * 100);
+      const col = val == null ? "var(--border)" : val < 0 ? "var(--error)" : (i === qs.length - 1 ? "var(--primary)" : "var(--c2)");
+      const disp = val == null ? "—" : key === "eps" ? `$${val.toFixed(2)}` : `$${val.toFixed(1)}B`;
+      return `<div style="flex:1; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:5px;">
+        <div class="text-xs mono font-bold">${disp}</div>
+        <div class="subcard" style="width:100%; height:136px; padding:5px; display:flex; align-items:flex-end; justify-content:center;">
+          <div style="width:100%; max-width:44px; height:${hPct}%; background:${col}; border-radius:6px;"></div>
+        </div>
+        <div class="text-xs muted mono">${q.date.slice(0, 7)}</div>
+      </div>`;
+    }).join("");
+
+    secPanel = `
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div><div class="text-sm font-bold">${labels[key]}</div><div class="text-xs muted">SEC EDGAR XBRL · CIK ${esc(sec.cik)}</div></div>
+        <div class="chip-strip">
+          ${[["rev","Rev"],["opInc","Op.Inc"],["ni","Net Inc"],["eps","EPS"],["fcf","FCF"]].map(([k,lbl]) => `<button class="btn ${key===k?'active':''}" onclick="setFinMetric('${k}')">${lbl}</button>`).join("")}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; overflow-x:auto; padding:4px 0;">${bars}</div>
+      <div class="subcard text-xs">
+        <strong>TTM จาก SEC EDGAR:</strong> Rev <span class="mono">${fmtB(sec.ttm.rev)}</span> · OpInc <span class="mono">${fmtB(sec.ttm.opInc)}</span> · NI <span class="mono">${fmtB(sec.ttm.ni)}</span> · FCF <span class="mono ${sec.ttm.fcf>=0?'c-success':'c-error'}">${fmtB(sec.ttm.fcf)}</span> (${sec.ttm.fcfMargin != null ? sec.ttm.fcfMargin+'%' : '—'})
+      </div>
+    `;
+
+    secTable = `
+      <div class="card">
+        <div class="text-sm font-bold mb-2">ตารางงบการเงินรายไตรมาส (Standalone Derived Quarters — SEC EDGAR)</div>
+        <div class="table-wrap"><table><thead><tr><th>รายการ ($B / EPS $)</th>${qs.slice(-6).map(q => `<th class="mono">${q.date}</th>`).join("")}</tr></thead><tbody>
+          ${[["Revenue","rev"],["Gross Profit","gp"],["R&D","rd"],["Operating Inc.","opInc"],["Net Income","ni"],["Free Cash Flow","fcf"],["EPS ($)","eps"],["Net Margin (%)","nm"]].map(([lbl, k]) =>
+            `<tr><td>${lbl}</td>${qs.slice(-6).map(q => `<td class="mono">${q[k] != null ? q[k].toFixed(2) : '—'}</td>`).join("")}</tr>`
+          ).join("")}
+        </tbody></table></div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="grid-2-1">
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">${secPanel}</div>
+      <div class="card">
+        <div class="text-sm font-bold mb-2">อัตราส่วน &amp; ประมาณการ (CNBC Live)</div>
+        <div class="ratio-grid">
+          ${ratios.map(([k, val]) => `<div class="subcard"><div class="text-xs muted">${k}</div><div class="text-sm font-bold mono mt-1">${val}</div></div>`).join("")}
+        </div>
+      </div>
+    </div>
+    ${secTable}
+  `;
+}
+
+function renderERTab(d) {
+  const sec = d.sec;
+  const qLatest = sec && sec.quarters.length ? sec.quarters[sec.quarters.length - 1] : null;
+  return `
+    <div class="grid-2">
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="text-sm font-bold">สรุปผลประกอบการ (Earnings Report / ER)</div>
+        ${qLatest ? `
+          <div class="grid-2">
+            <div class="subcard"><div class="text-xs muted">รายได้ไตรมาสล่าสุด (${esc(qLatest.date)})</div><div class="text-lg font-bold mono mt-1">${fmtB(qLatest.rev)}</div><div class="text-xs muted mt-1">YoY: <span class="mono ${sec.yoy.rev>=0?'c-success':'c-error'}">${fmtPct(sec.yoy.rev)}</span></div></div>
+            <div class="subcard"><div class="text-xs muted">กำไรสุทธิ &amp; EPS (GAAP)</div><div class="text-lg font-bold mono mt-1">${fmtUSD(qLatest.eps)}</div><div class="text-xs muted mt-1">NI: <span class="mono">${fmtB(qLatest.ni)}</span> (${fmtPct(sec.yoy.ni)} YoY)</div></div>
+          </div>
+          <div class="subcard text-xs">
+            <strong>Margin ไตรมาสล่าสุด:</strong> Gross <span class="mono">${qLatest.gm != null ? qLatest.gm+'%' : '—'}</span> · Op <span class="mono">${qLatest.om != null ? qLatest.om+'%' : '—'}</span> · Net <span class="mono">${qLatest.nm != null ? qLatest.nm+'%' : '—'}</span> · FCF <span class="mono">${fmtB(qLatest.fcf)}</span>
+          </div>
+        ` : `<div class="subcard text-xs muted">หุ้น ${esc(d.symbol)} ยังไม่มีงบ 10-Q/10-K รายไตรมาสใน XBRL (เช่น เพิ่ง IPO อย่าง ANT หรือกองทุน ETF) — ดูเอกสาร Filing ต้นฉบับ (เช่น S-1 / 424B4) ด้านขวาได้เลย</div>`}
+
+        ${sec && sec.annualRevenue.length ? `
+          <div><div class="text-xs muted font-semibold mb-2">รายได้ประจำปี (Annual 10-K / S-1)</div>
+          <div class="table-wrap"><table><thead><tr><th>ปีงบ</th><th>สิ้นสุด</th><th>Revenue</th></tr></thead><tbody>
+            ${sec.annualRevenue.map(a => `<tr><td>${a.year}</td><td class="mono muted">${a.date}</td><td class="mono font-bold">${fmtB(a.rev)}</td></tr>`).join("")}
+          </tbody></table></div></div>
+        ` : ''}
+
+        <div class="subcard text-xs">
+          <strong>Forward Estimates (CNBC):</strong>
+          Forward Sales <span class="mono">${fmtB(d.valuation.forwardSalesB)}</span> · Forward EPS <span class="mono">${fmtUSD(d.valuation.forwardEps)}</span> · Forward P/E <span class="mono">${d.valuation.forwardPe != null ? d.valuation.forwardPe.toFixed(1)+'x' : '—'}</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="flex justify-between items-center"><span class="text-sm font-bold">เอกสารทางการ SEC EDGAR</span><span class="badge b-primary">sec.gov</span></div>
+        ${sec && sec.filings.length ? sec.filings.map(f => `
+          <div class="divider-row text-xs">
+            <div style="min-width:0;">
+              <span class="badge ${f.form==='10-K'?'b-success':f.form==='10-Q'?'b-primary':'b-warning'} mono">${esc(f.form)}</span>
+              <strong style="margin-left:6px;">${esc(f.description)}</strong>
+              <div class="muted mt-1 mono">ยื่น ${esc(f.filingDate)} ${f.reportDate ? '· งวด ' + esc(f.reportDate) : ''}</div>
+            </div>
+            <a href="${esc(f.url)}" target="_blank" rel="noopener" class="btn" style="padding:4px 10px; min-height:32px;">เปิด ↗</a>
+          </div>
+        `).join("") : `<div class="subcard text-xs muted">ไม่พบรายการยื่นเอกสาร SEC 10-K/10-Q/8-K/S-1</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderBullBearTab(d) {
+  const bb = d.bullBear, news = d.news || [];
+  return `
+    <div class="grid-2">
+      <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="flex justify-between items-center"><span class="text-sm font-bold c-success">Bull Case — ปัจจัยหนุนขาขึ้น</span><span class="badge b-success">Data-Driven</span></div>
+        ${bb.bull.map((txt, i) => `<div class="list-item"><span class="dot-num b-success">${i+1}</span><span>${esc(txt)}</span></div>`).join("")}
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="flex justify-between items-center"><span class="text-sm font-bold c-error">Bear Case — ความเสี่ยงขาลง</span><span class="badge b-error">Data-Driven</span></div>
+        ${bb.bear.map((txt, i) => `<div class="list-item"><span class="dot-num b-error">${i+1}</span><span>${esc(txt)}</span></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="flex justify-between items-center"><span class="text-sm font-bold">ข่าวสารล่าสุดของ ${esc(d.symbol)} (Live News)</span><span class="badge b-primary">Google News RSS</span></div>
+      ${news.length ? news.map(n => `
+        <div class="divider-row text-xs">
+          <div style="min-width:0;">
+            <a href="${esc(n.link)}" target="_blank" rel="noopener" style="font-weight:600; color:var(--fg); font-size:13px;">${esc(n.title)}</a>
+            <div class="muted mt-1">${esc(n.publisher)} · ${esc(n.date)}</div>
+          </div>
+          <a href="${esc(n.link)}" target="_blank" rel="noopener" class="muted" style="flex-shrink:0; font-size:16px;">↗</a>
+        </div>
+      `).join("") : `<div class="subcard text-xs muted">ไม่พบข่าวล่าสุดในขณะนี้</div>`}
+    </div>
+  `;
+}
+
+function renderTabContent() {
+  if (!state.data) return;
+  const el = document.getElementById("tab-content");
+  if (state.tab === "tech") el.innerHTML = renderTechTab(state.data);
+  else if (state.tab === "fund") el.innerHTML = renderFundTab(state.data);
+  else if (state.tab === "er") el.innerHTML = renderERTab(state.data);
+  else el.innerHTML = renderBullBearTab(state.data);
+}
+
+// ---------------- Fast Watchlist Batch Comparison ----------------
+
+async function openCompareView() {
+  state.view = "compare";
+  document.getElementById("stock-view").classList.add("hidden");
+  document.getElementById("compare-view").classList.remove("hidden");
+  renderChips();
+  syncMobileNav();
+  const box = document.getElementById("compare-view");
+  box.innerHTML = `<div class="flex items-center gap-2"><span class="spinner"></span><span>กำลังดึงราคา Watchlist (${state.watchlist.length} หุ้น) แบบเรียลไทม์...</span></div>`;
+
+  try {
+    const r = await fetch(`/api/quotes?symbols=${encodeURIComponent(state.watchlist.join(","))}`);
+    const j = await r.json();
+    const rows = (j.quotes || []).slice().sort((a, b) => ((a[state.wlSortKey] ?? -1e9) - (b[state.wlSortKey] ?? -1e9)) * state.wlSortDir);
+
+    const cols = [["symbol","หุ้น"],["price","ราคา"],["chgPct","1D %"],["mktCap","Mkt Cap"],["pe","P/E"],["forwardPe","Fwd P/E"],["gm","Gross Mgn"],["nm","Net Mgn"],["roe","ROE"],["low52","52W Low"],["high52","52W High"]];
+    box.innerHTML = `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+        <div>
+          <div class="text-base font-bold">Watchlist เปรียบเทียบ (${rows.length} หุ้น)</div>
+          <div class="text-xs muted">ดึงราคาสดทีเดียวจาก CNBC Live · แตะที่แถวหุ้นเพื่อเปิดรายงานเต็ม</div>
+        </div>
+        <button class="btn" onclick="loadTicker('${esc(state.ticker)}')">← กลับไปดู ${esc(state.ticker)}</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>${cols.map(([k, lbl]) => {
+            const sort = !["symbol","mktCap"].includes(k);
+            const arr = state.wlSortKey === k ? (state.wlSortDir < 0 ? " ↓" : " ↑") : "";
+            return `<th class="${sort?'sortable':''}" ${sort?`onclick="sortWL('${k}')"`:''}>${lbl}${arr}</th>`;
+          }).join("")}</tr></thead>
+          <tbody>
+            ${rows.map(q => `
+              <tr class="clickable" onclick="loadTicker('${esc(q.symbol)}')">
+                <td><strong class="mono">${esc(q.symbol)}</strong><div class="text-xs muted" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;">${esc(q.name)}</div></td>
+                <td class="mono font-bold">${fmtUSD(q.price)}</td>
+                <td class="mono font-semibold ${q.chgPct>=0?'c-success':'c-error'}">${fmtPct(q.chgPct)}</td>
+                <td class="mono">${esc(q.mktCap)}</td>
+                <td class="mono">${q.pe != null ? q.pe.toFixed(1)+'x' : '—'}</td>
+                <td class="mono">${q.forwardPe != null ? q.forwardPe.toFixed(1)+'x' : '—'}</td>
+                <td class="mono">${q.gm != null ? q.gm.toFixed(1)+'%' : '—'}</td>
+                <td class="mono">${q.nm != null ? q.nm.toFixed(1)+'%' : '—'}</td>
+                <td class="mono">${q.roe != null ? q.roe.toFixed(1)+'%' : '—'}</td>
+                <td class="mono muted">${fmtUSD(q.low52)}</td>
+                <td class="mono muted">${fmtUSD(q.high52)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div class="text-xs c-error">โหลด Watchlist ไม่สำเร็จ: ${esc(e.message)}</div>`;
+  }
+}
+
+function sortWL(k) {
+  if (state.wlSortKey === k) state.wlSortDir *= -1;
+  else { state.wlSortKey = k; state.wlSortDir = -1; }
+  openCompareView();
+}
+
+// ---------------- Calculator ----------------
+
+function loadCalcDefaults() {
+  if (!state.data) return;
+  const d = state.data;
+  document.getElementById("calc-low").value = d.price.low52.toFixed(2);
+  document.getElementById("calc-high").value = d.price.high52.toFixed(2);
+  document.getElementById("calc-entry").value = d.price.close.toFixed(2);
+  document.getElementById("calc-sl").value = d.technicals.supports[0].price.toFixed(2);
+  document.getElementById("calc-tp").value = d.technicals.resistances[1].price.toFixed(2);
+  updateCalc();
+}
+
+function updateCalc() {
+  const low = parseFloat(document.getElementById("calc-low").value) || 0;
+  const high = parseFloat(document.getElementById("calc-high").value) || 0;
+  const entry = parseFloat(document.getElementById("calc-entry").value) || 0;
+  const sl = parseFloat(document.getElementById("calc-sl").value) || 0;
+  const tp = parseFloat(document.getElementById("calc-tp").value) || 0;
+  const out = document.getElementById("calc-output");
+  if (high <= low) { out.innerHTML = `<div class="text-xs c-error">Swing High ต้องมากกว่า Swing Low</div>`; return; }
+  const d = high - low;
+  const fibs = [["23.6%", high - 0.236*d],["38.2%", high - 0.382*d],["50.0%", high - 0.5*d],["61.8%", high - 0.618*d],["78.6%", high - 0.786*d],["127.2%", high + 0.272*d]];
+  const risk = Math.max(0, entry - sl), reward = Math.max(0, tp - entry), rr = risk > 0 ? reward / risk : 0;
+  out.innerHTML = `
+    <div class="subcard" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+      ${fibs.map(([r, v]) => `<div><div class="text-xs muted">${r}</div><div class="mono font-bold text-xs">${fmtUSD(v)}</div></div>`).join("")}
+    </div>
+    <div class="subcard" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; align-items:center;">
+      <div><div class="text-xs muted">Risk</div><div class="mono font-bold text-xs c-error">${fmtUSD(risk)} (${entry>0?((sl/entry-1)*100).toFixed(1):0}%)</div></div>
+      <div><div class="text-xs muted">Reward</div><div class="mono font-bold text-xs c-success">${fmtUSD(reward)} (+${entry>0?((tp/entry-1)*100).toFixed(1):0}%)</div></div>
+      <div style="text-align:right;"><div class="text-xs muted">R / R</div><div class="mono font-bold text-base ${rr>=2?'c-success':rr>=1.2?'c-warning':'c-error'}">1 : ${rr.toFixed(2)}</div></div>
+    </div>
+  `;
+}
+
+document.getElementById("calc-load-btn").addEventListener("click", loadCalcDefaults);
+["calc-low","calc-high","calc-entry","calc-sl","calc-tp"].forEach(id => document.getElementById(id).addEventListener("input", updateCalc));
+
+function renderAll() {
+  renderChips();
+  syncMobileNav();
+  if (state.view === "stock" && state.data) {
+    renderHero(state.data);
+    renderKPIs(state.data);
+    renderTabBar();
+    renderTabContent();
+  }
+}
+
+loadTicker("NVDA");
+</script>
+</body>
+</html>
